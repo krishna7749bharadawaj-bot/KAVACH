@@ -1,0 +1,48 @@
+﻿# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Databases and backups
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Sensitive scan data
+backend/actual_zap.json
+backend/uploaded_zap.json
+backend/api_response.json
+backend/test_zap.json
+backend/report_*.json
+
+# Generated reports and uploads
+uploads/*
+!uploads/.gitkeep
+reports/*
+!reports/.gitkeep
+
+# Frontend dependencies and builds
+frontend/node_modules/
+frontend/dist/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local backup source files
+*backup*
+*before_*
+
+# Generated PDF reports
+*.pdf
+# Local admin utilities
+backend/create_admin.py
+backend/reset_admin.py

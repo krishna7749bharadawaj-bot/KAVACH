@@ -1,0 +1,8 @@
+﻿fastapi==0.142.2
+uvicorn==0.54.0
+pydantic==2.13.5
+python-multipart==0.0.32
+ollama==0.6.3
+PyJWT==2.15.1
+pwdlib==0.3.1
+argon2-cffi==25.1.0
