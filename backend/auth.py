@@ -9,7 +9,10 @@ from fastapi import HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 
-DB_NAME = "kavach_history.db"
+DB_NAME = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "kavach_history.db"
+)
 
 JWT_SECRET_KEY = os.getenv("KAVACH_SECRET_KEY")
 

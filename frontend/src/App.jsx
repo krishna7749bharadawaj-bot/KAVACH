@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   LineChart,
   Line,
@@ -80,26 +80,25 @@ function App() {
     }
   };
   // Send authenticated requests to the backend.
-  const apiFetch = async (url, options = {}) => {
-    const currentToken = sessionStorage.getItem("kavach_token");
+ const apiFetch = useCallback(async (url, options = {}) => {
+  const currentToken = sessionStorage.getItem("kavach_token");
 
-    const response = await fetch(url, {
-      ...options,
-      headers: {
-        ...options.headers,
-        Authorization: `Bearer ${currentToken}`
-      }
-    });
-
-
-    if (response.status === 401) {
-      sessionStorage.removeItem("kavach_token");
-      setToken("");
-      setLoginError("Session expired. Please login again.");
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      ...options.headers,
+      Authorization: `Bearer ${currentToken}`
     }
+  });
 
-    return response;
-  };
+  if (response.status === 401) {
+    sessionStorage.removeItem("kavach_token");
+    setToken("");
+    setLoginError("Session expired. Please login again.");
+  }
+
+  return response;
+}, []);
     // Logout and clear the current authentication session.
   const handleLogout = () => {
     sessionStorage.removeItem("kavach_token");
@@ -326,9 +325,6 @@ const renderInstances = (item) => {
       .join("");
       const reportEvidenceAppendix = findings
      .map((item, index) => {
-        const instances = Array.isArray(item.instances)
-          ? item.instances
-          : [];
 
         return `
           <section class="finding">
@@ -962,7 +958,7 @@ const renderInstances = (item) => {
     }
   };
   // Fetch saved scan history from the backend.
-  const loadScanHistory = async () => {
+ const loadScanHistory = useCallback(async () => {
     setHistoryLoading(true);
     setHistoryError("");
 
@@ -983,10 +979,10 @@ const renderInstances = (item) => {
     } finally {
       setHistoryLoading(false);
     }
-  };
+  }, [apiFetch]);
 
   // Load security trends for visualization.
-  const loadSecurityTrends = async () => {
+  const loadSecurityTrends = useCallback(async () => {
     setTrendLoading(true);
     setTrendError("");
 
@@ -1005,9 +1001,9 @@ const renderInstances = (item) => {
     } finally {
       setTrendLoading(false);
     }
-  };
+  }, [apiFetch]);
   // Load current and historical assessment insights.
-  const loadAssessmentInsights = async () => {
+  const loadAssessmentInsights = useCallback(async () => {
     setInsightsLoading(true);
     setInsightsError("");
 
@@ -1025,8 +1021,7 @@ const renderInstances = (item) => {
     } finally {
       setInsightsLoading(false);
     }
-  };
-
+  }, [apiFetch]);
   // Compare two saved security scans.
   const handleCompareScans = async () => {
     if (!selectedOldScanId || !selectedNewScanId) {
@@ -1110,7 +1105,13 @@ const renderInstances = (item) => {
     return () => {
       cancelled = true;
     };
-  }, [token]);
+ }, [
+  token,
+  loadScanHistory,
+  loadSecurityTrends,
+  loadAssessmentInsights,
+  apiFetch,
+]);
 
   const high = findings.filter(
     (item) => (item.severity || "").toLowerCase() === "high".toLowerCase()
@@ -1910,7 +1911,7 @@ const getFindingKey = (item) =>
                 </thead>
 
                 <tbody>
-                  {filteredFindings.map((item, index) => {
+                  {filteredFindings.map((item) => {
                     const findingKey = getFindingKey(item);
                     const instances = Array.isArray(item.instances)
                       ? item.instances

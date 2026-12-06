@@ -33,19 +33,14 @@ app.add_middleware(
         "http://127.0.0.1:5173",
     ],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
 @app.get("/")
 def root():
     return {"message": "KAVACH backend is running"}
-class LoginRequest(BaseModel):
-    username: str
-    password: str
-
-
 @app.post("/login")
 def login(credentials: LoginRequest):
 
@@ -53,6 +48,9 @@ def login(credentials: LoginRequest):
         credentials.username,
         credentials.password
     )
+
+
+
 
     if not username:
         raise HTTPException(
@@ -1112,7 +1110,7 @@ Return only the final analysis. Do not include internal reasoning.
         )
 
         ai_text = response["message"]["content"].strip()
-        print("RAW OLLAMA OUTPUT:", repr(ai_text))
+        print("AI analysis generated successfully.")
 
         if not ai_text:
             raise ValueError("The AI returned an empty response.")
@@ -1147,7 +1145,7 @@ Return only the final analysis. Do not include internal reasoning.
                 f"{solution if solution else 'Review the finding and apply an appropriate remediation after verification.'}"
             )
 
-        elif ai_text.endswith(("...", "…")):
+        elif ai_text.endswith(("...", "\u2026")):
             ai_text = (
                 "AI analysis may be incomplete. Review the finding and "
                 "evidence, and retry the analysis."
@@ -1171,7 +1169,7 @@ Return only the final analysis. Do not include internal reasoning.
             )
 
     except Exception as e:
-        print("AI ANALYSIS ERROR:", repr(e))
+        print("AI analysis failed. Check Ollama service and model availability.")
         ai_text = (
             "AI analysis is temporarily unavailable. Check that Ollama "
             "is running and that qwen2.5:1.5b is installed, then retry."

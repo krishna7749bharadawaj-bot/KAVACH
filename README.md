@@ -38,7 +38,7 @@ It combines automated security scan processing with AI-assisted analysis to help
 | Backend | Python, FastAPI |
 | Database | SQLite |
 | AI Integration | Ollama |
-| AI Model | Qwen3.5 4B |
+| AI Model | Qwen2.5 1.5B |
 | Security Scanner | OWASP ZAP |
 | Authentication | JWT |
 | Password Hashing | Argon2 |
@@ -141,8 +141,7 @@ Frontend:
 
 KAVACH integrates with Ollama for local AI-assisted security analysis.
 
-The configured model is Qwen3.5 4B.
-
+The configured model is Qwen2.5 1.5B.
 AI-generated observations should be interpreted alongside the original scan evidence. AI analysis does not independently prove that a vulnerability exists.
 
 ## Authentication and Security

@@ -1,10 +1,12 @@
 import sqlite3
 import json
 import hashlib
+import os
 from datetime import datetime, timezone
-
-
-DB_NAME = "kavach_history.db"
+DB_NAME = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "kavach_history.db"
+)
 
 
 def get_connection():
@@ -183,191 +185,7 @@ def compare_scans(old_scan_id, new_scan_id):
             "still_present": len(existing_keys)
         }
     }
-import sqlite3
-import json
-import hashlib
-from datetime import datetime, timezone
 
-
-DB_NAME = "kavach_history.db"
-
-
-def get_connection():
-    return sqlite3.connect(DB_NAME)
-
-
-def initialize_database():
-    with get_connection() as connection:
-        connection.execute("""
-            CREATE TABLE IF NOT EXISTS scans (
-                scan_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                filename TEXT,
-                scan_time TEXT NOT NULL,
-                findings_json TEXT NOT NULL,
-                coverage_json TEXT
-            )
-        """)
-
-
-def get_stable_fingerprint(finding, instance):
-    identity = {
-        "plugin_id": str(finding.get("plugin_id") or ""),
-        "name": " ".join(
-            str(finding.get("name") or "").lower().split()
-        ),
-        "url": str(instance.get("url") or "").strip(),
-        "method": str(instance.get("method") or "").upper().strip(),
-        "parameter": str(instance.get("parameter") or "").strip(),
-    }
-
-    identity_json = json.dumps(
-        identity,
-        sort_keys=True,
-        ensure_ascii=False
-    )
-
-    return hashlib.sha256(
-        identity_json.encode("utf-8")
-    ).hexdigest()
-
-
-def save_scan(filename, findings, scan_coverage):
-    initialize_database()
-
-    findings_json = json.dumps(
-        findings,
-        ensure_ascii=False,
-        default=str
-    )
-
-    coverage_json = json.dumps(
-        scan_coverage,
-        ensure_ascii=False,
-        default=str
-    )
-
-    scan_time = datetime.now(timezone.utc).isoformat()
-
-    with get_connection() as connection:
-        cursor = connection.execute(
-            """
-            INSERT INTO scans (
-                filename,
-                scan_time,
-                findings_json,
-                coverage_json
-            )
-            VALUES (?, ?, ?, ?)
-            """,
-            (
-                filename,
-                scan_time,
-                findings_json,
-                coverage_json
-            )
-        )
-
-        return cursor.lastrowid
-
-
-def get_scan_history():
-    initialize_database()
-
-    with get_connection() as connection:
-        rows = connection.execute(
-            """
-            SELECT scan_id, filename, scan_time
-            FROM scans
-            ORDER BY scan_id DESC
-            """
-        ).fetchall()
-
-    return [
-        {
-            "scan_id": row[0],
-            "filename": row[1],
-            "scan_time": row[2]
-        }
-        for row in rows
-    ]
-
-
-def get_scan_findings(scan_id):
-    initialize_database()
-
-    with get_connection() as connection:
-        row = connection.execute(
-            """
-            SELECT findings_json
-            FROM scans
-            WHERE scan_id = ?
-            """,
-            (scan_id,)
-        ).fetchone()
-
-    if row is None:
-        raise ValueError("Scan ID not found")
-
-    return json.loads(row[0])
-
-
-def get_scan_instances(findings):
-    instances = {}
-
-    for finding in findings:
-        finding_instances = finding.get("instances") or [{}]
-
-        for instance in finding_instances:
-            fingerprint = get_stable_fingerprint(
-                finding,
-                instance
-            )
-
-            if fingerprint not in instances:
-                instances[fingerprint] = {
-                    "name": finding.get("name"),
-                    "severity": finding.get("severity"),
-                    "plugin_id": finding.get("plugin_id"),
-                    "url": instance.get("url", ""),
-                    "method": instance.get("method", ""),
-                    "parameter": instance.get("parameter", "")
-                }
-
-    return instances
-
-
-def compare_scans(old_scan_id, new_scan_id):
-    old_findings = get_scan_findings(old_scan_id)
-    new_findings = get_scan_findings(new_scan_id)
-
-    old_instances = get_scan_instances(old_findings)
-    new_instances = get_scan_instances(new_findings)
-
-    old_keys = set(old_instances.keys())
-    new_keys = set(new_instances.keys())
-
-    new_keys_found = new_keys - old_keys
-    resolved_keys = old_keys - new_keys
-    existing_keys = old_keys & new_keys
-
-    return {
-        "old_scan_id": old_scan_id,
-        "new_scan_id": new_scan_id,
-        "new_findings": [
-            new_instances[key] for key in sorted(new_keys_found)
-        ],
-        "resolved_findings": [
-            old_instances[key] for key in sorted(resolved_keys)
-        ],
-        "still_present": [
-            new_instances[key] for key in sorted(existing_keys)
-        ],
-        "summary": {
-            "new": len(new_keys_found),
-            "resolved": len(resolved_keys),
-            "still_present": len(existing_keys)
-        }
-    }
 def get_security_trends():
     initialize_database()
 
