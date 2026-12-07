@@ -93,6 +93,7 @@ KAVACH/
 - Git
 
 ### Backend Setup
+Open a terminal in the KAVACH project root directory, then run:
 
 Open a terminal in the backend directory:
 
@@ -125,8 +126,7 @@ API documentation:
 
 ### Frontend Setup
 
-Open another terminal:
-
+Open a new terminal in the KAVACH project root directory, then run:
 ```powershell
 cd frontend
 npm install
